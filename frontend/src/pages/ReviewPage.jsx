@@ -147,21 +147,24 @@ export default function ReviewPage({ language, reviewData, sourceFile, setSource
             {copy.columns.map((column) => <TableHead key={column} className="p-3">{column}</TableHead>)}
           </TableRow></TableHeader>
           <TableBody>
-            {items.map((item, index) => (
+            {items.map((item, index) => {
+              const ocrInputClass = item.needs_review ? 'border-amber-500 bg-amber-50/60' : ''
+              return (
               <TableRow key={index} onFocusCapture={() => selectItem(index)} onClick={() => selectItem(index)} className={selectedItem === index ? 'bg-secondary' : item.needs_review ? 'bg-amber-50/40' : ''}>
                 <TableCell className="p-2"><select aria-label={`${copy.item} ${index + 1} ${copy.columns[0]}`} className="h-11 rounded-lg border border-input bg-card px-2 transition-colors hover:border-primary" value={item.page_number || selectedPage} onChange={(e) => { const page = Number(e.target.value); updateItem(index, 'page_number', page); setSelectedPage(page) }}>
                   {Array.from({ length: Math.max(1, Number(reviewData.file_info.pages) || 1) }, (_, page) => <option key={page + 1} value={page + 1}>{page + 1}</option>)}
                 </select></TableCell>
-                <TableCell className="p-2"><div className="space-y-1"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[1]}`} aria-describedby={item.needs_review ? `ocr-review-${index}` : undefined} className="h-11 min-w-44" value={item.item_name} onChange={(e) => updateItem(index, 'item_name', e.target.value)} />{item.needs_review && <span id={`ocr-review-${index}`} className="inline-flex rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">{copy.checkOcr}</span>}</div></TableCell>
-                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[2]}`} type="number" min="1" className="h-11 w-20" value={item.quantity} onChange={(e) => updateItem(index, 'quantity', e.target.value)} /></TableCell>
-                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[3]}`} type="number" min="0" step="0.01" className="tabular-data h-11 w-28" value={item.unit_price} onChange={(e) => updateItem(index, 'unit_price', e.target.value)} /></TableCell>
-                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[4]}`} type="number" min="0" step="0.01" className={`tabular-data h-11 w-28 ${item.total_price === '' ? 'border-amber-600 bg-amber-50' : ''}`} value={item.total_price} onChange={(e) => updateItem(index, 'total_price', e.target.value)} /></TableCell>
+                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[1]}${item.needs_review ? ` — ${copy.checkOcr}` : ''}`} className={`h-11 min-w-44 ${ocrInputClass}`} value={item.item_name} onChange={(e) => updateItem(index, 'item_name', e.target.value)} /></TableCell>
+                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[2]}${item.needs_review ? ` — ${copy.checkOcr}` : ''}`} type="number" min="1" className={`h-11 w-20 ${ocrInputClass}`} value={item.quantity} onChange={(e) => updateItem(index, 'quantity', e.target.value)} /></TableCell>
+                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[3]}${item.needs_review ? ` — ${copy.checkOcr}` : ''}`} type="number" min="0" step="0.01" className={`tabular-data h-11 w-28 ${ocrInputClass}`} value={item.unit_price} onChange={(e) => updateItem(index, 'unit_price', e.target.value)} /></TableCell>
+                <TableCell className="p-2"><Input aria-label={`${copy.item} ${index + 1} ${copy.columns[4]}${item.needs_review ? ` — ${copy.checkOcr}` : ''}`} type="number" min="0" step="0.01" className={`tabular-data h-11 w-28 ${ocrInputClass} ${item.total_price === '' ? 'border-amber-600 bg-amber-50' : ''}`} value={item.total_price} onChange={(e) => updateItem(index, 'total_price', e.target.value)} /></TableCell>
                 <TableCell className="p-2"><Button type="button" variant="ghost" className="text-destructive" onClick={() => removeItem(index)}>{copy.remove}</Button></TableCell>
               </TableRow>
-            ))}
+              )
+            })}
           </TableBody>
         </Table>
-        <Button type="button" variant="outline" className="m-4" onClick={() => { addItem(); setConfirmed(false) }}><Plus size={16} />{copy.add(selectedPage)}</Button>
+        <Button type="button" variant="outline" className="m-4" onClick={() => { addItem(); setConfirmed(false) }}><Plus size={16} aria-hidden="true" />{copy.add(selectedPage)}</Button>
       </Card>
 
       <details className="rounded-lg bg-muted/40 p-4">
