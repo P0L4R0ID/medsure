@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Local Latin subsets cover English and Bahasa Malaysia without a font CDN. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Variable";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-heading: "Inter Variable", "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Archival paper, white audit sheets, botanical ink. State colors retain text labels. */
+:root {
+  --background: #f7f6f2;
+  --foreground: #111615;
+  --card: #ffffff;
+  --card-foreground: #111615;
+  --popover: #ffffff;
+  --popover-foreground: #111615;
+  --primary: #0b3b36;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f0ea;
+  --secondary-foreground: #253b36;
+  --muted: #f2f0ea;
+  --muted-foreground: #4c5a55;
+  --accent: #e7eee9;
+  --accent-foreground: #0b3b36;
+  --destructive: #a12b35;
+  --border: #e4e2dc;
+  --input: #c8c5bc;
+  --ring: #0b3b36;
+  --primary-hover: #082c28;
+  --intake-background: #faf9f6;
+  --intake-border: #c8c5bc;
+  --disabled-action-bg: #efece6;
+  --disabled-action-text: #9a968e;
+  --sheet-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 32px rgba(11, 59, 54, 0.04);
+  --radius: 0.625rem;
+  --sidebar: #f2f0ea;
+  --sidebar-foreground: #111615;
+  --sidebar-primary: #0b3b36;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7eee9;
+  --sidebar-accent-foreground: #0b3b36;
+  --sidebar-border: #e4e2dc;
+  --sidebar-ring: #0b3b36;
+  --chart-1: #0b3b36;
+  --chart-2: #a12b35;
+  --chart-3: #8a5900;
+  --chart-4: #426d82;
+  --chart-5: #41715a;
+}
+
+.dark {
+  --background: #102027;
+  --foreground: #e9f3f0;
+  --card: #192e35;
+  --card-foreground: #e9f3f0;
+  --popover: #192e35;
+  --popover-foreground: #e9f3f0;
+  --primary: #8ad8c4;
+  --primary-foreground: #102b2b;
+  --secondary: #25454a;
+  --secondary-foreground: #e9f3f0;
+  --muted: #254047;
+  --muted-foreground: #c4d8d2;
+  --accent: #27534e;
+  --accent-foreground: #e9f3f0;
+  --destructive: #ff9ba0;
+  --border: #54716f;
+  --input: #789793;
+  --ring: #8ad8c4;
+  --sidebar: #192e35;
+  --sidebar-foreground: #e9f3f0;
+  --sidebar-primary: #8ad8c4;
+  --sidebar-primary-foreground: #102b2b;
+  --sidebar-accent: #27534e;
+  --sidebar-accent-foreground: #e9f3f0;
+  --sidebar-border: #54716f;
+  --sidebar-ring: #8ad8c4;
+  --chart-1: #8ad8c4;
+  --chart-2: #ff9ba0;
+  --chart-3: #f3bf74;
+  --chart-4: #9ac7e0;
+  --chart-5: #a7d7a6;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { @apply font-sans; }
+  body { @apply bg-background text-foreground; margin: 0; }
+  h1, h2, h3, h4 { @apply font-heading; }
+  /* shadcn controls use outline-none; keep a solid, high-contrast keyboard cue. */
+  :focus-visible { outline: 2px solid var(--ring) !important; outline-offset: 3px; }
+}
+
+.tabular-data { font-variant-numeric: tabular-nums; }
+.money-data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.audit-sheet { box-shadow: var(--sheet-shadow); }
+.print-only { display: none; }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  html, body { background: #fff !important; color: #111615 !important; }
+  body header, body footer, .print-hide { display: none !important; }
+  .print-only { display: block !important; }
+  .results-page { max-width: none !important; padding: 0 !important; }
+  .results-page > * { margin-bottom: 14px; }
+  .results-page .shadow-sm { box-shadow: none !important; }
+  .results-page table { min-width: 0 !important; width: 100% !important; table-layout: fixed; }
+  .results-page td, .results-page th { white-space: normal !important; overflow-wrap: anywhere; font-size: 9pt !important; padding: 7px !important; }
+  .results-page td.max-w-\[20rem\] { max-width: none !important; overflow: visible !important; text-overflow: clip !important; }
+  .results-page table button svg { display: none !important; }
+  .results-page section, .results-page li, .results-page tr { break-inside: avoid; }
+  .results-page .overflow-hidden { overflow: visible !important; }
+  .print-letter { break-before: page; border-top: 1px solid #e4e2dc; padding-top: 10mm; }
+  .print-letter pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

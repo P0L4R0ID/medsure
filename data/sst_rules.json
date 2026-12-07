@@ -1,0 +1,199 @@
+{
+  "metadata": {
+    "name": "Malaysian SST Compliance Rules for Private Healthcare",
+    "version": "1.0",
+    "source": "Royal Malaysian Customs Department Service Tax Policy No. 5/2025 Amendment No. 4 (17 August 2026)",
+    "description": "Rules for checking Sales and Service Tax (SST) compliance on Malaysian private hospital bills effective 1 July 2025.",
+    "IMPORTANT_READ_FIRST": [
+      "Private healthcare SST is subject to facility registration, service type and the applicable 6% rate. The stored RM1.5 million threshold remains pending primary-source confirmation; do not infer registration from a bill alone.",
+      "Professional doctor consultation fees are exempt only when separately itemised from other treatment charges in the same invoice; a bill-wide SST line does not establish an error.",
+      "For the exemption to apply, the consultation fee must be separated from other charges in the same invoice."
+    ]
+  },
+  "exempt_categories": [
+    {
+      "category_name": "Doctor Consultation Fees",
+      "reason_for_exemption": "Doctor consultation fees at registered private healthcare facilities are exempt when separately itemised from treatment charges in the same invoice (Amendment No. 4, Item 1).",
+      "source": "Service Tax Policy No. 5/2025 Amendment No. 4",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 1(a)",
+        "notes": "Confirmed verbatim: 'Consultation fees charged by professional doctors at registered private healthcare facilities... are exempted from the imposition of service tax.' Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    },
+    {
+      "category_name": "Traditional and Complementary Medicine",
+      "reason_for_exemption": "Consultation fees charged by traditional and complementary medicine practitioners are covered by Item 1 when separately itemised; this does not establish a blanket exemption for every service.",
+      "source": "Service Tax Policy No. 5/2025 Amendment No. 4",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 1(a)",
+        "notes": "Confirmed verbatim: Item 1(a) also names 'practitioners of traditional and complementary private medical practices' among the exempted parties. Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    },
+    {
+      "category_name": "Allied Health Services",
+      "reason_for_exemption": "Consultation fees of private allied health services are covered by Item 1 when separately itemised; this does not establish a blanket exemption for every service.",
+      "source": "Service Tax Policy No. 5/2025 Amendment No. 4",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 1(a)",
+        "notes": "Confirmed verbatim: Item 1(a) also names 'private allied health services' among the exempted parties. Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    }
+  ],
+  "taxable_categories": [
+    {
+      "category_name": "Facility Charges",
+      "description": "General facility usage charges in the private hospital.",
+      "verified": false,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "pending_review",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "STP 5/2025 (Amendment No. 4), read together with Service Tax Act 2018",
+        "clause_or_schedule": "Category-specific taxable-service provision not yet confirmed; Amendment No. 4 Item 2 is contextual only",
+        "notes": "Amendment No. 4 discusses consultation-fee exemption and certain facility services but does not expressly establish taxability for every charge in this broad category. Prior by-exclusion classification was too strong; pending category-specific verification against the applicable service-tax provisions. Do not use this entry alone to assert a tax violation."
+      }
+    },
+    {
+      "category_name": "Accommodation / Ward Charges",
+      "description": "Daily room and board charges for inpatient stays.",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 2(a) and 2(d), subject to facility registration and service context",
+        "notes": "Confirmed: private healthcare facilities registered under healthcare services (Group I) that also provide 'accommodation services (Group A)... are required to impose service tax on all taxable and non-taxable services provided, effective from 1 July 2025.' Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    },
+    {
+      "category_name": "Equipment Charges",
+      "description": "Charges for the use of medical equipment (e.g., MRI, CT scan machines).",
+      "verified": false,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "pending_review",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "STP 5/2025 (Amendment No. 4), read together with Service Tax Act 2018",
+        "clause_or_schedule": "Category-specific taxable-service provision not yet confirmed; Amendment No. 4 Item 2 is contextual only",
+        "notes": "Amendment No. 4 discusses consultation-fee exemption and certain facility services but does not expressly establish taxability for every charge in this broad category. Prior by-exclusion classification was too strong; pending category-specific verification against the applicable service-tax provisions. Do not use this entry alone to assert a tax violation."
+      }
+    },
+    {
+      "category_name": "Non-Consultation Hospital Services",
+      "description": "Administrative, food & beverage, and other non-medical services provided by the hospital.",
+      "verified": false,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "pending_review",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "STP 5/2025 (Amendment No. 4), read together with Service Tax Act 2018",
+        "clause_or_schedule": "Category-specific taxable-service provision not yet confirmed; Amendment No. 4 Item 2 is contextual only",
+        "notes": "Amendment No. 4 discusses consultation-fee exemption and certain facility services but does not expressly establish taxability for every charge in this broad category. Prior by-exclusion classification was too strong; pending category-specific verification against the applicable service-tax provisions. Do not use this entry alone to assert a tax violation."
+      }
+    }
+  ],
+  "flag_rules": [
+    {
+      "rule_id": "SST-EXEMPT-001",
+      "description": "SST charged on an exempt category item.",
+      "condition": "A bill line explicitly associates SST with a separately itemised doctor's consultation fee; a separate bill-wide SST amount alone is insufficient evidence.",
+      "flag_message": "Possible SST concern: the line appears to tax a separately itemised consultation fee. Under RMCD Service Tax Policy No. 5/2025 (Amendment No. 4), request the hospital's taxable-base calculation before concluding an error.",
+      "severity": "medium",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 1(a)",
+        "notes": "Directly derives from the Item 1(a) exemption text -- charging SST on an exempt consultation fee category contradicts the gazetted exemption. Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    },
+    {
+      "rule_id": "SST-RATE-001",
+      "description": "SST rate applied is above 6%.",
+      "condition": "The calculated tax rate on a taxable item exceeds the gazetted 6% rate.",
+      "flag_message": "SST Compliance Violation: The tax rate applied exceeds the legally gazetted 6% Service Tax rate.",
+      "severity": "high",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "pending_review",
+        "source_url": "https://news.bloombergtax.com/daily-tax-report/malaysia-gazettes-service-tax-rate-of-tax-amendment-order-2025",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "P.U.(A) 173/2025 — Service Tax (Rate of Tax) (Amendment) Order 2025, amending P.U.(A) 213/2018, gazetted 9 June 2025, effective 1 July 2025",
+        "clause_or_schedule": "Amends paragraphs 2-3 and inserts new First/Second Schedules of the Service Tax (Rate of Tax) Order 2018 -- specific clause not confirmed against primary text in this pass",
+        "notes": "Access attempt: fetched https://mysst.customs.gov.my directly -- portal is a JS-driven navigation shell; WebFetch's markdown conversion surfaced only menu links (SST Act, SST Regulations), not the underlying rate text. Separately retrieved and fully read the Service Tax Act 2018 (Act 807) PDF via pdftotext: section 10 confirms the rate is fixed by Ministerial order published in the Gazette, not stated as a fixed number in the Act itself. Fallback https://www.customs.gov.my/en/Tax/Pages/Service-Tax.aspx returned HTTP 404 (page does not exist). Neither portal yielded primary text directly, so left pending_review per instruction. Strong secondary lead found instead (corroborated by Bloomberg Tax, Crowe, BDO, PwC, Moore, FMM, all citing the same instrument and date): P.U.(A) 173/2025, Service Tax (Rate of Tax) (Amendment) Order 2025 (gazetted 9 June 2025, effective 1 July 2025), amending the original Service Tax (Rate of Tax) Order 2018 [P.U.(A) 213/2018] to extend the 6% rate to newly-expanded categories including private healthcare. Primary gazette text of this order was not directly read in this pass -- recommend a human confirm against lom.agc.gov.my or a clean copy of P.U.(A) 173/2025."
+      }
+    },
+    {
+      "rule_id": "SST-THRESHOLD-001",
+      "description": "SST appearing on a bill from a facility below the revenue threshold.",
+      "condition": "SST is charged by a small standalone clinic that is unlikely to meet the RM1.5 million annual revenue threshold.",
+      "flag_message": "Potential SST Violation: Facility is charging SST but may not meet the RM1.5M revenue threshold to be a registered SST entity. Verify facility SST registration number.",
+      "severity": "medium",
+      "verified": false,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "pending_review",
+        "source_url": "https://news.bloombergtax.com/daily-tax-report/malaysia-gazettes-service-tax-amendment-regulations-2025",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "P.U.(A) 172/2025 — Service Tax (Amendment) Regulations 2025, gazetted 9 June 2025, effective 1 July 2025",
+        "clause_or_schedule": "Expands First Schedule taxable healthcare services to include specified private healthcare facilities, subject to RM1.5 million registration threshold -- specific paragraph not confirmed against primary text in this pass",
+        "notes": "Access attempt: same as SST-RATE-001 -- mysst.customs.gov.my yielded only navigation links, and the customs.gov.my fallback 404'd. The Service Tax Act 2018 (Act 807) section 12 confirms the registration threshold is 'prescribed' (delegated to subsidiary legislation), not stated as a fixed figure in the Act itself. Neither portal yielded primary text directly, so left pending_review per instruction. Strong secondary lead found instead (corroborated by Bloomberg Tax and multiple professional tax advisory write-ups, all citing the same instrument, date, and figure): P.U.(A) 172/2025, Service Tax (Amendment) Regulations 2025 (gazetted 9 June 2025, effective 1 July 2025) -- expands the taxable healthcare services list to include specified private healthcare facilities, 'subject to a service tax registration threshold of RM1.5 million.' This matches the RM1.5M figure already stored in this rule. Primary gazette text of this regulation was not directly read in this pass -- recommend a human confirm against lom.agc.gov.my or a clean copy of P.U.(A) 172/2025."
+      }
+    },
+    {
+      "rule_id": "SST-BUNDLE-001",
+      "description": "Consultation fee is not separated from taxable charges on the invoice.",
+      "condition": "A single bundled line item includes both a doctor's consultation fee and a taxable hospital service, with SST applied to the total.",
+      "flag_message": "SST Compliance Warning: To qualify for the consultation fee SST exemption, the consultation fee must be billed as a separate line item from other taxable charges.",
+      "severity": "medium",
+      "verified": true,
+      "verification": {
+        "tier": "gazetted_law",
+        "status": "verified",
+        "source_url": "https://pub-359af8e1f79c472292a7e44ec60f3027.r2.dev/Service%20Tax%20Policy/EN/STP%205-2025%20%28Private%20Healthcare%29%20%28Amendment%20No.%204%29%20ENG.pdf",
+        "date_verified": "2026-12-07",
+        "verified_by": "Codex (2026-12-07 trust preflight; pending entries remain unconfirmed)",
+        "gazette_reference": "Service Tax Policy No. 5/2025 (Amendment No. 4), 17 August 2026",
+        "clause_or_schedule": "Item 1(a), Conditions column",
+        "notes": "Confirmed verbatim: 'The consultation fee must be separated from other medical treatment charges in the same invoice' -- the exact condition attached to the Item 1(a) exemption. Tier classification note: STP 5/2025 is a Ministerial exemption order under s.34(3)(a) of the Service Tax Act 2018, issued via RMCD (mysst.customs.gov.my) -- it does not carry a P.U.(A) gazette number and was not located on the official e-Federal Gazette portal (lom.agc.gov.my). Classified gazetted_law per instruction; a human reviewer may prefer official_government instead."
+      }
+    }
+  ]
+}

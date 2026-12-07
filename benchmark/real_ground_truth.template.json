@@ -1,0 +1,63 @@
+{
+  "description": "Private, manually reviewed OCR benchmark. Copy to real_ground_truth.json (ignored by Git) before entering verified data. Never infer unreadable values.",
+  "annotation_rules": {
+    "page": "1-based page within this case, following source_files order",
+    "item_name": "Exact printed service or medicine description; omit patient identifiers",
+    "quantity": "Number printed on the bill, or null if missing or unreadable",
+    "unit_price": "Printed per-unit price in RM, or null if missing or unreadable",
+    "total_price": "Printed charged amount in RM, or null if missing or unreadable",
+    "include": "Itemised charges, including zero-price rows and genuine duplicates; exclude headers, subtotals, tax-only rows, and grand totals"
+  },
+  "cases": [
+    {
+      "case_id": "columbia_asia_a",
+      "source_files": ["image111.jpg", "image222.jpg", "image333.jpg"],
+      "bill_type": "private",
+      "source_provenance": "unknown",
+      "reuse_permission": "unknown",
+      "identifiers_redacted": false,
+      "annotation_status": "not_started",
+      "line_items": []
+    },
+    {
+      "case_id": "columbia_asia_b",
+      "source_files": ["image444.jpg", "image555.jpg"],
+      "bill_type": "private",
+      "source_provenance": "unknown",
+      "reuse_permission": "unknown",
+      "identifiers_redacted": false,
+      "annotation_status": "not_started",
+      "line_items": []
+    },
+    {
+      "case_id": "kpj_perdana_photo",
+      "source_files": ["image6.jpg"],
+      "bill_type": "private",
+      "source_provenance": "unknown",
+      "reuse_permission": "unknown",
+      "identifiers_redacted": false,
+      "annotation_status": "not_started",
+      "line_items": []
+    },
+    {
+      "case_id": "kpj_kuching_scan",
+      "source_files": ["image7.jpg"],
+      "bill_type": "private",
+      "source_provenance": "unknown",
+      "reuse_permission": "unknown",
+      "identifiers_redacted": false,
+      "annotation_status": "not_started",
+      "line_items": []
+    },
+    {
+      "case_id": "pantai_table_crop",
+      "source_files": ["image9.png"],
+      "bill_type": "private",
+      "source_provenance": "unknown",
+      "reuse_permission": "unknown",
+      "identifiers_redacted": false,
+      "annotation_status": "not_started",
+      "line_items": []
+    }
+  ]
+}
