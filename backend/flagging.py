@@ -42,6 +42,24 @@ _CONSULTATION_KEYWORDS = ["consultation", "consult", "perundingan"]
 _SST_KEYWORDS = ["sst", "service tax", "sales tax"]
 _LENGTH_OF_STAY_KEYWORDS = ["length of stay"]
 _GL_KEYWORDS = ["gl patient", "guarantee letter", " gl "]
+_SURGICAL_TERMS = re.compile(
+    r"\b(?:surg(?:ery|ical)|operat(?:ion|ive)|appendectom\w*|"
+    r"laparoscop\w*|cholecystectom\w*|hernia repair|excision|"
+    r"caesarean|cesarean|c.section|hysterectom\w*|tonsillectom\w*|"
+    r"cataract|arthroscop\w*|"
+    r"anaesth\w*|anesth\w*|pembedahan|bius)\b", re.I,
+)
+_INTRINSIC_CARE_TERMS = re.compile(
+    r"\b(?:wound dressing|dressing luka|suture removal|removal of sutures|"
+    r"buang jahitan|plaster(?: of paris)? cast|plaster cast application)\b", re.I,
+)
+_MOH_CHARGING_PROTOCOLS_URL = "https://hq.moh.gov.my/medicalprac/mcofee/"
+_SCHEDULE_13_URL = (
+    "https://hq.moh.gov.my/medicalprac/wp-content/uploads/2024/06/"
+    "JADUAL-KETIGA-BELAS-P.U.-A-358-PERINTAH-KEMUDAHAN-DAN-JAGAAN-"
+    "KESIHATAN-SWASTA-HOSPITAL-SWASTA-DAN-KEMUDAHAN-JAGAAN-"
+    "KESIHATAN-SWASTA-LAIN-PINDAAN-2013-1.pdf"
+)
 
 
 def _load_json(name: str) -> dict:
@@ -472,9 +490,58 @@ def _check_drug_overcharge(item: dict) -> Optional[dict]:
         ),
         "action": (
             "Ask the pharmacy or hospital to justify the markup, or request "
-            "a generic-equivalent substitution."
+            "a generic-equivalent substitution. Also ask to see the hospital's "
+            "price marking, or for medicines not displayed for sale its "
+            "accessible selling-price list, and confirm the billed unit "
+            "price, generic ingredient, strength and trade name under "
+            "P.U. (A) 141/2025. This is separate from the MyPriMe benchmark."
         ),
         "source": "MyPriMe, MOH Pharmaceutical Services Programme",
+        "tier": "advisory",
+    }
+
+
+def _check_surgical_context(item: dict, all_items: list) -> Optional[dict]:
+    """Ask for operative context; line-item names alone cannot establish a breach."""
+    surgical_items = [entry for entry in all_items if _SURGICAL_TERMS.search(_text(entry))]
+    if len(surgical_items) < 2 or item is not surgical_items[0]:
+        return None
+    return {
+        "flag_type": "surgical_context_needed",
+        "severity": "yellow",
+        "message": (
+            "Advisory / Context Needed: This bill has multiple surgical or "
+            "anaesthetic lines. Ask whether any lesser procedure shared the "
+            "same incision on the same occasion (the Thirteenth Schedule's "
+            "50% rule for other-than-intended procedures), or whether "
+            "local anaesthesia was given by the operating practitioner "
+            "(20% of the procedure fee or RM125, whichever is lower). "
+            "The latter additional fee does not apply where local "
+            "anaesthesia is routine. The bill alone cannot confirm these circumstances."
+        ),
+        "action": "Request the operative note and an explanation of the procedures, incisions and anaesthesia provider before comparing fees.",
+        "source": "PHFSA Thirteenth Schedule (P.U. (A) 358/2013)",
+        "source_url": _SCHEDULE_13_URL,
+        "tier": "advisory",
+    }
+
+
+def _check_intrinsic_care_context(item: dict) -> Optional[dict]:
+    if not _INTRINSIC_CARE_TERMS.search(_text(item)):
+        return None
+    return {
+        "flag_type": "intrinsic_care_context_needed",
+        "severity": "yellow",
+        "message": (
+            "Advisory / Context Needed: Ask whether this wound dressing, "
+            "suture removal or plaster-cast application was performed "
+            "separately, or was part of the primary procedure. MOH charging "
+            "protocols allow exceptions depending on the clinical circumstances; "
+            "the bill alone does not establish an improper charge."
+        ),
+        "action": "Ask the hospital which procedure this relates to and why it was billed separately; request the applicable MOH charging-protocol basis.",
+        "source": "MOH Charging Protocols for Selected Medical Procedures",
+        "source_url": _MOH_CHARGING_PROTOCOLS_URL,
         "tier": "advisory",
     }
 
@@ -655,6 +722,8 @@ def flag_bill(matched_items: list) -> dict:
                 _check_pac_tier1(item, chargeable_items, bundling_rules),
                 _check_bundling_tiers_2to5(item, chargeable_items, bundling_rules),
                 _check_drug_overcharge(item),
+                _check_surgical_context(item, chargeable_items),
+                _check_intrinsic_care_context(item),
                 _check_sst(item, chargeable_items, sst_rules),
                 duplicate_flags.get(id(item)),
                 _check_quantity_plausibility(item, chargeable_items),

@@ -140,6 +140,13 @@ export default function ResultsPage({ language, billData, setBillData, reviewedP
         </ol>
       </CardContent></Card>}
 
+      {!nonItemised && <aside className="rounded-lg border border-border bg-[#FAF9F6] px-5 py-4 sm:px-6" aria-label={copy.industryGuideTitle}>
+        <h2 className="text-sm font-medium text-[#0B3B36]">{copy.industryGuideTitle}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">{copy.industryGuideNote}{' '}
+          <a href="https://www.liam.org.my/about/healthcare/index.html" target="_blank" rel="noopener noreferrer" className="font-medium text-[#0B3B36] underline underline-offset-4 transition-colors hover:text-[#082C28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{copy.industryGuideLink}</a>
+        </p>
+      </aside>}
+
       <div className="print-hide"><EscalationRoadmap language={language} nonItemised={nonItemised} /></div>
 
       {/* Patient package */}

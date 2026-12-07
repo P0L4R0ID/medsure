@@ -42,6 +42,8 @@ On macOS/Linux, activate the backend environment with `source venv/bin/activate`
 
 ## Verify
 
+The backend suite has **89 passing tests**. The bilingual advisory copy also has a separate frontend unit test.
+
 ```powershell
 cd backend
 .\venv\Scripts\python.exe -m pytest -q
@@ -49,6 +51,7 @@ cd backend
 
 ```powershell
 cd frontend
+node --test src/resultsAdvisory.test.js
 npm run build
 ```
 

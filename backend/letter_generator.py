@@ -96,6 +96,10 @@ JSON object:
 Tone: firm but respectful -- requesting clarification, not accusing.
 Never use: fraud, illegal, cheated, criminal.
 Do not call an advisory PAC, drug-price or SST query an unlawful charge or a guaranteed refund.
+For flagged medication, ask for the hospital's accessible selling-price list
+under P.U. (A) 141/2025; it is distinct from MyPriMe's non-binding RRP.
+For surgical or intrinsic-care context advisories, ask the hospital to explain
+the operative circumstances. Never assert a breach from a bill line alone.
 End both letters by requesting a written reply and noting that the licensee
 or person in charge must reply within 10 working days after receiving the
 complaint under regulation 40(4) of the 2006 Private Hospitals Regulations.
@@ -558,6 +562,107 @@ def _flatten_flags(flagged_report: dict) -> tuple:
     return red, yellow
 
 
+_MEDICINE_PRICE_EN = (
+    "For the medicine charge(s), please confirm that each billed unit price "
+    "matches your price marking or, for medicines not displayed for sale, "
+    "your accessible medicine selling-price list showing the "
+    "generic/active ingredient, strength, trade name and selling price per "
+    "unit. I refer to the Price Control and Anti-Profiteering (Price Marking "
+    "for Drug) Order 2025 [P.U. (A) 141/2025], effective 1 May 2025. "
+    "This request concerns your displayed selling price; the MyPriMe "
+    "reference price is a separate, non-binding benchmark."
+)
+_MEDICINE_PRICE_BM = (
+    "Bagi caj ubat, sila sahkan bahawa setiap harga seunit yang dibilkan "
+    "sepadan dengan tanda harga atau, bagi ubat yang tidak dipamerkan "
+    "untuk jualan, senarai harga jualan ubat hospital yang boleh diakses "
+    "pengguna dan menunjukkan nama generik/bahan aktif, kekuatan, nama "
+    "dagangan dan harga jualan seunit. Saya merujuk Perintah Kawalan Harga "
+    "dan Antipencatutan (Penandaan Harga bagi Ubat) 2025 [P.U. (A) 141/2025], "
+    "berkuat kuasa 1 Mei 2025. Permintaan ini mengenai harga jualan yang "
+    "dipaparkan oleh hospital; harga rujukan MyPriMe ialah penanda aras "
+    "berasingan yang tidak mengikat."
+)
+_SURGICAL_CONTEXT_EN = (
+    "For the surgical/anaesthetic items, please confirm whether procedures "
+    "shared the same incision and occasion, and whether local anaesthesia "
+    "was administered by the operating practitioner. If applicable, please "
+    "explain the Thirteenth Schedule's 50% rule for other-than-intended "
+    "procedures and its 20%-or-RM125 (whichever is lower) additional-fee "
+    "limit for non-routine operator-administered local anaesthesia. I am "
+    "asking for context, not asserting an overcharge."
+)
+_SURGICAL_CONTEXT_BM = (
+    "Bagi item pembedahan/anestesia, sila sahkan sama ada tatacara berkongsi "
+    "insisi dan dilakukan pada masa yang sama, serta sama ada anestesia "
+    "setempat diberikan oleh pengamal yang menjalankan tatacara. Jika "
+    "berkenaan, sila jelaskan kaedah 50% Jadual Ketiga Belas bagi tatacara "
+    "selain tatacara utama dan had fi tambahan 20% atau RM125 (yang mana "
+    "lebih rendah) bagi anestesia setempat bukan rutin oleh pengamal "
+    "tersebut. Saya meminta penjelasan, bukan mendakwa caj berlebihan."
+)
+_INTRINSIC_CARE_EN = (
+    "For wound dressing, suture removal or plaster-cast charges, please "
+    "clarify whether each was a separate service or intrinsic to the "
+    "primary procedure, with the applicable basis under MOH's Charging "
+    "Protocols for Selected Medical Procedures."
+)
+_INTRINSIC_CARE_BM = (
+    "Bagi caj balutan luka, penanggalan jahitan atau pemasangan simen, "
+    "sila jelaskan sama ada setiap satu ialah perkhidmatan berasingan "
+    "atau sebahagian daripada tatacara utama, berserta asas yang terpakai "
+    "di bawah Panduan Pengenaan Caj Bagi Tatacara Perubatan Terpilih KKM."
+)
+
+
+def _append_advisory_clauses(letters: dict, report: dict) -> dict:
+    """Add source-specific questions deterministically to EN/BM LLM or template letters."""
+    flagged = report.get("flagged_items", [])
+    medication = any(
+        item.get("source_db") == "drug_prices"
+        or str(item.get("matched_id") or "").startswith("drug_")
+        or any(flag.get("flag_type") == "drug_overcharge" for flag in item.get("flags", []))
+        for item in flagged
+    )
+    types = {
+        flag.get("flag_type")
+        for item in flagged
+        for flag in item.get("flags", [])
+    }
+    clauses = []
+    if medication:
+        clauses.append((_MEDICINE_PRICE_EN, _MEDICINE_PRICE_BM))
+    if "surgical_context_needed" in types:
+        clauses.append((_SURGICAL_CONTEXT_EN, _SURGICAL_CONTEXT_BM))
+    if "intrinsic_care_context_needed" in types:
+        clauses.append((_INTRINSIC_CARE_EN, _INTRINSIC_CARE_BM))
+
+    result = {"hospital_letter": dict(letters["hospital_letter"])}
+
+    def insert_before_signoff(letter: str, clause: str, language: str) -> str:
+        if clause in letter:
+            return letter
+        signoffs = (
+            ("\nI request a written reply.", "\nYours faithfully,", "\nSincerely,")
+            if language == "english" else
+            ("\nSaya memohon jawapan bertulis.", "\nYang benar,", "\nSekian,")
+        )
+        for signoff in signoffs:
+            if signoff in letter:
+                return letter.replace(signoff, "\n" + clause + "\n" + signoff, 1)
+        disclaimer = "This letter was generated" if language == "english" else "Surat ini dijana"
+        if disclaimer in letter:
+            return letter.replace(disclaimer, clause + "\n\n" + disclaimer, 1)
+        return letter + "\n\n" + clause
+
+    for english, bahasa in clauses:
+        for language, clause in (("english", english), ("bahasa_malaysia", bahasa)):
+            result["hospital_letter"][language] = insert_before_signoff(
+                result["hospital_letter"][language], clause, language,
+            )
+    return result
+
+
 def _display_bill_total(value) -> str:
     """Avoid rendering an unconfirmed amount as an RM figure."""
     return f"RM{value}" if value and str(value) != "Not provided" else "amount not confirmed"
@@ -758,12 +863,12 @@ Yang benar,
 {_DISCLAIMER_BM}
 """
 
-    return {
+    return _append_advisory_clauses({
         "hospital_letter": {
             "english": letter_english,
             "bahasa_malaysia": letter_bahasa_malaysia,
         },
-    }
+    }, flagged_report)
 
 
 def generate_template_letter(flagged_report: dict) -> dict:
@@ -942,7 +1047,7 @@ def generate_letter(flagged_report: dict, provider: str = "auto", mode: str = "i
         print(f"Letters failed: {e} — using template")
         letters_parsed = generate_template_letters(flagged_report)
 
-    result = {**short_parsed, **letters_parsed}
+    result = {**short_parsed, **_append_advisory_clauses(letters_parsed, flagged_report)}
     return local_rehydrate(result, flagged_report, private_context) if provider == "groq" else result
 
 
