@@ -1,5 +1,11 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ||
-  `${window.location.protocol}//${window.location.hostname}:8000`;
+import { resolveApiBaseUrl } from './apiBase.js';
+
+// Production builds use the Render origin supplied by Vercel. Local dev can
+// keep talking to the separately running FastAPI server without an env file.
+const API_BASE = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, import.meta.env.DEV);
+const API_HINT = import.meta.env.DEV
+  ? 'Start the backend with: uvicorn main:app --reload --port 8000'
+  : 'Check VITE_API_BASE_URL on Vercel and CORS_ORIGINS on Render.';
 const FACILITY_TYPE = 'private_hospital';
 
 /**
@@ -21,9 +27,9 @@ export async function uploadBill(file) {
     });
   } catch {
     const err = new Error(
-      "Could not reach the server. Is the backend running on localhost:8000?"
+      "Could not reach the MedSure API."
     );
-    err.hint = "Start the backend with: uvicorn main:app --reload --port 8000";
+    err.hint = API_HINT;
     throw err;
   }
 
@@ -54,7 +60,7 @@ export async function analyseBill(reviewedBill) {
       body: JSON.stringify({ ...reviewedBill, facility_type: FACILITY_TYPE }),
     });
   } catch {
-    throw new Error('Could not reach the server. Is the backend running on localhost:8000?');
+    throw new Error(`Could not reach the MedSure API. ${API_HINT}`);
   }
   const body = await response.json();
   if (!response.ok || body.status === 'error') {
@@ -92,7 +98,7 @@ export async function loadDemoSample() {
   const response = await fetch(`${API_BASE}/demo/sample`);
   const body = await response.json();
   if (!response.ok || body.status !== 'success' || body.sample_demo !== true) {
-    throw new Error(body.message || 'Could not load the synthetic sample. Is the backend running?');
+    throw new Error(body.message || `Could not load the synthetic sample. ${API_HINT}`);
   }
   return body;
 }

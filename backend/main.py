@@ -23,16 +23,27 @@ from pydantic import BaseModel, Field
 from ocr import ExtractionLimitError, OCREngineError, process_bill
 from matcher import match_bill
 from flagging import flag_bill
-from letter_generator import OLLAMA_URL, build_cloud_payload, generate_letter, masked_field_labels
+from letter_generator import build_cloud_payload, generate_letter, masked_field_labels
 from impact import build_impact
 from demo_sample import build_demo_bill
 from itemisation import detect_non_itemised
 
 app = FastAPI(title="MedSure API")
 
+
+def cors_origins_from_env(value: str | None = None) -> list[str]:
+    """Allow local development plus explicit comma-separated deployment origins."""
+    origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    for origin in (value if value is not None else os.getenv("CORS_ORIGINS", "")).split(","):
+        origin = origin.strip().rstrip("/")
+        if origin and origin not in origins:
+            origins.append(origin)
+    return origins
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=cors_origins_from_env(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -131,11 +142,7 @@ def extract_metadata(ocr_result: dict) -> dict:
 
 @app.get("/health")
 def health():
-    return {
-        "status": "ok",
-        "modules": ["ocr", "matcher", "flagging", "letter_generator"],
-        "ollama_url": OLLAMA_URL,
-    }
+    return {"status": "ok"}
 
 
 @app.get("/demo/sample")

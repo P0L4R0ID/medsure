@@ -40,9 +40,15 @@ Open [http://localhost:5173](http://localhost:5173). For optional cloud letter d
 
 On macOS/Linux, activate the backend environment with `source venv/bin/activate` and run `python -m pip install -r requirements-dev.txt` / `python -m uvicorn main:app --reload --port 8000`.
 
+## Deploy to Render + Vercel
+
+The repository includes a Render Blueprint (`render.yaml`) and a Dockerfile for the API. Docker installs the **Poppler** and **Tesseract** executables required by scanned-PDF/OCR fallback; Python dependencies alone are not enough. In Render, create a Blueprint from this repository and set `CORS_ORIGINS` to your exact Vercel origin, for example `https://medsure.vercel.app` (comma-separate additional origins). The service runs `uvicorn main:app --host 0.0.0.0 --port $PORT` from `backend/`; check `https://<your-render-service>.onrender.com/health` for `{"status":"ok"}`. Render's Docker build uses `pip install -r requirements.txt`. Do not put credentials in `render.yaml`; configure optional `GROQ_API_KEY` privately in Render if cloud letter drafting is needed. A local Ollama server is not available inside the Render service, so without one or Groq the offline letter template is used.
+
+In Vercel, import this repository with **Root Directory** `frontend`, **Framework Preset** Vite, build command `npm run build`, and output directory `dist`. Set `VITE_API_BASE_URL` to the Render HTTPS origin (without a trailing slash), then redeploy: Vite embeds this value at build time. `frontend/vercel.json` rewrites deep links such as `/results` to the SPA. Local Vite development still defaults to `http://localhost:8000` when `VITE_API_BASE_URL` is unset. Uploaded patient bills are processed by the Render backend in this deployment, even when Groq cloud drafting is off.
+
 ## Verify
 
-The backend suite has **89 passing tests**. The bilingual advisory copy also has a separate frontend unit test.
+The original **89 backend tests** remain, with two deployment checks added (**91 passing tests** total). Frontend advisory copy and API configuration also have separate unit tests.
 
 ```powershell
 cd backend
@@ -51,7 +57,7 @@ cd backend
 
 ```powershell
 cd frontend
-node --test src/resultsAdvisory.test.js
+node --test src/resultsAdvisory.test.js src/apiBase.test.js
 npm run build
 ```
 
