@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { uploadBill, loadDemoSample } from '../api.js'
+import { prepareUploadFile } from '../prepareUploadFile.js'
 import AnalysingScreen from '../components/AnalysingScreen.jsx'
 import { COPY } from '../copy.js'
 import { Button } from '../components/ui/button.jsx'
@@ -8,7 +9,7 @@ import { Card, CardContent } from '../components/ui/card.jsx'
 import { FileScan, FileText, X } from 'lucide-react'
 import { toast } from 'sonner'
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png']
+const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png', '.webp']
 
 function getExtension(filename) {
   const idx = filename.lastIndexOf('.')
@@ -25,26 +26,52 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
   const copy = COPY[language].upload
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
+  const selectionIdRef = useRef(0)
 
   const [file, setFile] = useState(null)
+  const [uploadFile, setUploadFile] = useState(null)
+  const [isPreparing, setIsPreparing] = useState(false)
   const [fileError, setFileError] = useState('')
   const [isDragging, setIsDragging] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingSample, setIsLoadingSample] = useState(false)
   const [apiError, setApiError] = useState(null)
 
-  const validateAndSetFile = useCallback((candidate) => {
+  const validateAndSetFile = useCallback(async (candidate) => {
     if (!candidate) return
+    const selectionId = ++selectionIdRef.current
     const ext = getExtension(candidate.name)
+    setFile(null)
+    setUploadFile(null)
+    setIsPreparing(false)
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      setFile(null)
-      setFileError(copy.unsupported(ext))
-      toast.error(copy.unsupported(ext))
+      const message = ext === '.heic' || ext === '.heif'
+        ? copy.imageDecodeError
+        : copy.unsupported(ext)
+      setFileError(message)
+      toast.error(message)
       return
     }
     setFileError('')
     setApiError(null)
     setFile(candidate)
+    if (ext === '.pdf') {
+      setUploadFile(candidate)
+      return
+    }
+
+    setIsPreparing(true)
+    try {
+      const prepared = await prepareUploadFile(candidate)
+      if (selectionId === selectionIdRef.current) setUploadFile(prepared)
+    } catch {
+      if (selectionId !== selectionIdRef.current) return
+      setFile(null)
+      setFileError(copy.imageDecodeError)
+      toast.error(copy.imageDecodeError)
+    } finally {
+      if (selectionId === selectionIdRef.current) setIsPreparing(false)
+    }
   }, [copy])
 
   const handleDrop = useCallback((e) => {
@@ -85,11 +112,11 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
   }, [navigate, setBillData, setReviewData, setSourceFile])
 
   const handleAnalyse = useCallback(async () => {
-    if (!file) return
+    if (!file || !uploadFile || isPreparing) return
     setIsLoading(true)
     setApiError(null)
     try {
-      const result = await uploadBill(file)
+      const result = await uploadBill(uploadFile)
       setSourceFile(file)
       setReviewData(result)
       toast.success(language === 'bm' ? 'Bil sedia untuk disemak.' : 'Bill ready for review.')
@@ -100,7 +127,7 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
     } finally {
       setIsLoading(false)
     }
-  }, [file, language, navigate, setReviewData, setSourceFile])
+  }, [file, uploadFile, isPreparing, language, navigate, setReviewData, setSourceFile])
 
   if (isLoading) {
     return (
@@ -132,14 +159,14 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
               <Button type="button" variant="outline" className="border-border bg-card px-5 hover:border-primary hover:bg-card" onClick={() => fileInputRef.current?.click()}>{copy.choose}</Button>
               <button type="button" className="min-h-11 rounded-sm text-xs font-medium text-primary underline underline-offset-4 transition-colors hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60" onClick={handleLoadSample} disabled={isLoadingSample || isLoading}>{isLoadingSample ? copy.sampleLoading : copy.sample}</button>
             </div>
-            <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFilePicked} className="hidden" />
+            <input ref={fileInputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={handleFilePicked} className="hidden" />
             <p className="mt-4 font-mono text-[11px] text-muted-foreground">{copy.formats}</p>
           </div>
 
           {fileError && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{fileError}</p>}
-          {file && !fileError && <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-[var(--intake-background)] p-3"><div className="flex min-w-0 items-center gap-3"><FileText className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><p className="truncate text-sm font-medium">{file.name}</p><p className="font-mono text-[11px] tabular-nums text-muted-foreground">{formatFileSize(file.size)}</p></div></div><Button variant="ghost" size="icon" aria-label={copy.remove} onClick={() => { setFile(null); setApiError(null) }}><X size={16} /></Button></div>}
+          {file && !fileError && <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-[var(--intake-background)] p-3"><div className="flex min-w-0 items-center gap-3"><FileText className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><p className="truncate text-sm font-medium">{file.name}</p><p className="font-mono text-[11px] tabular-nums text-muted-foreground">{formatFileSize(file.size)}</p></div></div><Button variant="ghost" size="icon" aria-label={copy.remove} onClick={() => { selectionIdRef.current += 1; setFile(null); setUploadFile(null); setIsPreparing(false); setApiError(null) }}><X size={16} /></Button></div>}
           {apiError && <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800"><p className="font-medium">{apiError.message}</p>{apiError.hint && <p className="mt-1">{apiError.hint}</p>}</div>}
-          <Button type="button" size="lg" className="h-11 w-full rounded-lg bg-primary font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] disabled:bg-[var(--disabled-action-bg)] disabled:text-[var(--disabled-action-text)] disabled:opacity-100" onClick={handleAnalyse} disabled={!file}>{copy.read}</Button>
+          <Button type="button" size="lg" className="h-11 w-full rounded-lg bg-primary font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] disabled:bg-[var(--disabled-action-bg)] disabled:text-[var(--disabled-action-text)] disabled:opacity-100" onClick={handleAnalyse} disabled={!uploadFile || isPreparing}>{isPreparing ? copy.preparingImage : copy.read}</Button>
         </CardContent>
       </Card>
 
