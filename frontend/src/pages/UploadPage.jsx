@@ -29,7 +29,6 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
   const selectionIdRef = useRef(0)
 
   const [file, setFile] = useState(null)
-  const [uploadFile, setUploadFile] = useState(null)
   const [isPreparing, setIsPreparing] = useState(false)
   const [fileError, setFileError] = useState('')
   const [isDragging, setIsDragging] = useState(false)
@@ -42,7 +41,6 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
     const selectionId = ++selectionIdRef.current
     const ext = getExtension(candidate.name)
     setFile(null)
-    setUploadFile(null)
     setIsPreparing(false)
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       const message = ext === '.heic' || ext === '.heif'
@@ -54,21 +52,19 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
     }
     setFileError('')
     setApiError(null)
-    setFile(candidate)
-    if (ext === '.pdf') {
-      setUploadFile(candidate)
-      return
-    }
-
     setIsPreparing(true)
     try {
       const prepared = await prepareUploadFile(candidate)
-      if (selectionId === selectionIdRef.current) setUploadFile(prepared)
-    } catch {
+      if (selectionId === selectionIdRef.current) setFile(prepared)
+    } catch (error) {
       if (selectionId !== selectionIdRef.current) return
-      setFile(null)
-      setFileError(copy.imageDecodeError)
-      toast.error(copy.imageDecodeError)
+      const message = error.code === 'raw_image_too_large'
+        ? copy.rawImageTooLarge
+        : error.code === 'upload_too_large'
+          ? copy.uploadTooLarge
+          : copy.imageDecodeError
+      setFileError(message)
+      toast.error(message)
     } finally {
       if (selectionId === selectionIdRef.current) setIsPreparing(false)
     }
@@ -93,6 +89,7 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
 
   const handleFilePicked = useCallback((e) => {
     validateAndSetFile(e.target.files?.[0])
+    e.target.value = ''
   }, [validateAndSetFile])
 
   const handleLoadSample = useCallback(async () => {
@@ -112,11 +109,11 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
   }, [navigate, setBillData, setReviewData, setSourceFile])
 
   const handleAnalyse = useCallback(async () => {
-    if (!file || !uploadFile || isPreparing) return
+    if (!file || isPreparing) return
     setIsLoading(true)
     setApiError(null)
     try {
-      const result = await uploadBill(uploadFile)
+      const result = await uploadBill(file)
       setSourceFile(file)
       setReviewData(result)
       toast.success(language === 'bm' ? 'Bil sedia untuk disemak.' : 'Bill ready for review.')
@@ -127,7 +124,7 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
     } finally {
       setIsLoading(false)
     }
-  }, [file, uploadFile, isPreparing, language, navigate, setReviewData, setSourceFile])
+  }, [file, isPreparing, language, navigate, setReviewData, setSourceFile])
 
   if (isLoading) {
     return (
@@ -164,9 +161,9 @@ export default function UploadPage({ language, setReviewData, setSourceFile, set
           </div>
 
           {fileError && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{fileError}</p>}
-          {file && !fileError && <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-[var(--intake-background)] p-3"><div className="flex min-w-0 items-center gap-3"><FileText className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><p className="truncate text-sm font-medium">{file.name}</p><p className="font-mono text-[11px] tabular-nums text-muted-foreground">{formatFileSize(file.size)}</p></div></div><Button variant="ghost" size="icon" aria-label={copy.remove} onClick={() => { selectionIdRef.current += 1; setFile(null); setUploadFile(null); setIsPreparing(false); setApiError(null) }}><X size={16} /></Button></div>}
+          {file && !fileError && <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-[var(--intake-background)] p-3"><div className="flex min-w-0 items-center gap-3"><FileText className="size-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><p className="truncate text-sm font-medium">{file.name}</p><p className="font-mono text-[11px] tabular-nums text-muted-foreground">{formatFileSize(file.size)}</p></div></div><Button variant="ghost" size="icon" aria-label={copy.remove} onClick={() => { selectionIdRef.current += 1; setFile(null); setIsPreparing(false); setApiError(null) }}><X size={16} /></Button></div>}
           {apiError && <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800"><p className="font-medium">{apiError.message}</p>{apiError.hint && <p className="mt-1">{apiError.hint}</p>}</div>}
-          <Button type="button" size="lg" className="h-11 w-full rounded-lg bg-primary font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] disabled:bg-[var(--disabled-action-bg)] disabled:text-[var(--disabled-action-text)] disabled:opacity-100" onClick={handleAnalyse} disabled={!uploadFile || isPreparing}>{isPreparing ? copy.preparingImage : copy.read}</Button>
+          <Button type="button" size="lg" className="h-11 w-full rounded-lg bg-primary font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] disabled:bg-[var(--disabled-action-bg)] disabled:text-[var(--disabled-action-text)] disabled:opacity-100" onClick={handleAnalyse} disabled={!file || isPreparing}>{isPreparing ? copy.preparingImage : copy.read}</Button>
         </CardContent>
       </Card>
 

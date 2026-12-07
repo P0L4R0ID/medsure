@@ -1,5 +1,11 @@
-const MAX_IMAGE_SIDE = 1400
-const JPEG_QUALITY = 0.85
+const MAX_IMAGE_SIDE = 1280
+const JPEG_QUALITY = 0.80
+const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+
+function sizeError(code) {
+  return Object.assign(new Error(code), { code })
+}
 
 function decodeImage(file) {
   const objectUrl = URL.createObjectURL(file)
@@ -28,19 +34,19 @@ function canvasToJpeg(canvas) {
 }
 
 export async function prepareUploadFile(file) {
-  // Keep PDFs byte-for-byte intact; the backend handles their pages.
+  // PDFs are never re-encoded; validate their actual upload size.
   if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+    if (file.size > MAX_UPLOAD_BYTES) throw sizeError('upload_too_large')
     return file
   }
 
+  // A raw phone photo may exceed the upload limit, but never decode >10 MB.
+  if (file.size > MAX_RAW_IMAGE_BYTES) throw sizeError('raw_image_too_large')
   const image = await decodeImage(file)
   const longestSide = Math.max(image.naturalWidth, image.naturalHeight)
   if (!longestSide) throw new Error('Image has no readable dimensions')
 
-  // WebP needs JPEG conversion even when small: FastAPI does not accept .webp.
-  const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp')
-  if (longestSide <= MAX_IMAGE_SIDE && !isWebp) return file
-
+  // Always encode images as JPEG so state and FormData hold the same file.
   const scale = Math.min(1, MAX_IMAGE_SIDE / longestSide)
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
@@ -55,6 +61,7 @@ export async function prepareUploadFile(file) {
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
 
     const blob = await canvasToJpeg(canvas)
+    if (blob.size > MAX_UPLOAD_BYTES) throw sizeError('upload_too_large')
     const filename = `${file.name.replace(/\.[^.]+$/, '')}.jpg`
     return new File([blob], filename, { type: 'image/jpeg', lastModified: file.lastModified })
   } finally {
