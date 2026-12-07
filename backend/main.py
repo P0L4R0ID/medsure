@@ -10,12 +10,14 @@ import asyncio
 import logging
 import os
 import re
+import sys
 import tempfile
+import traceback
 import uuid
 from typing import Literal
 
 import uvicorn
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -41,12 +43,10 @@ def cors_origins_from_env(value: str | None = None) -> list[str]:
     return origins
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=cors_origins_from_env(),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.exception_handler(Exception)
+async def unhandled_exception(_request: Request, exc: Exception):
+    traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stdout)
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
 
 ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
 MAX_FILE_SIZE_MB = 10
@@ -354,6 +354,14 @@ def regenerate_letter(bill: ReviewedBill):
     return {"status": "success", "letter": result["letter"],
             "letter_purpose": result["letter_purpose"]}
 
+
+# CORS must wrap ServerErrorMiddleware too, so even unhandled 500s carry it.
+app = CORSMiddleware(
+    app,
+    allow_origins=cors_origins_from_env(),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

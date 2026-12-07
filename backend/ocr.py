@@ -9,7 +9,13 @@ OCR engine:      Tesseract (pytesseract wrapper)
 Image prep:      OpenCV -- grayscale, denoise, threshold, deskew, upscale
 """
 
+import gc
 import os
+
+# Limit native thread pools before importing OpenCV/NumPy/RapidOCR/ONNXRuntime.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 import re
 import shutil
 import subprocess
@@ -193,7 +199,13 @@ def _rapid_engine():
         logger.info("RapidOCR not installed; using Tesseract for raster pages")
         return None
     try:
-        return RapidOCR()
+        return RapidOCR(params={
+            "Det.limit_side_len": 736,
+            "Det.limit_type": "max",
+            "EngineConfig.onnxruntime.enable_cpu_mem_arena": False,
+            "EngineConfig.onnxruntime.intra_op_num_threads": 1,
+            "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+        })
     except Exception:
         logger.exception("RapidOCR initialization failed; using Tesseract")
         return None
@@ -227,11 +239,16 @@ def _run_rapid_ocr(processed_image: np.ndarray) -> tuple[str, dict[int, float]] 
     engine = _rapid_engine()
     if engine is None:
         return None
+    result = None
     try:
-        return _rapid_lines(engine(processed_image))
+        result = engine(processed_image)
+        return _rapid_lines(result)
     except Exception:
         logger.exception("RapidOCR inference failed; using Tesseract")
         return None
+    finally:
+        del result
+        gc.collect()
 
 
 def _tesseract_lang() -> str:
@@ -1104,6 +1121,10 @@ def process_multi_page_bill(file_path: str) -> dict:
                     item["item_name_original"] = name
                     item["item_name"] = corrected
                     item["needs_review"] = True
+            del preprocessed
+            if "clean_image" in locals():
+                del clean_image
+            gc.collect()
         for item in items:
             confidence = 1.0 if source == "embedded_pdf_text" else line_confidences.get(item["line_number"])
             item["extraction_source"] = source
